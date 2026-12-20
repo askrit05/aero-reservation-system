@@ -5,6 +5,8 @@ A full-stack airline reservation demo with flight search, passenger details, sea
 ## Features
 
 - Search flights by departure and destination airport
+- Build multi-city itineraries across 2–5 flight segments
+- Search using airport codes or full city names
 - Review available flights and fares
 - Complete a passenger booking
 - Choose a seat
