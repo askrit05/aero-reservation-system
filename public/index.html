@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aero — Book your next journey</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Aero home"><span class="brand-mark">A</span><span>AERO</span></a>
+    <nav>
+      <button class="nav-link active">Book</button>
+      <button class="nav-link" data-open-manage>Manage</button>
+      <button class="nav-link">Offers</button>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" title="Notifications">♢</button>
+      <button class="profile"><span class="avatar">JD</span><span>James</span><span class="chevron">⌄</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Discover more</p>
+        <h1>Where do you want to go?</h1>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="globe"></div>
+        <div class="route-line"></div>
+        <div class="plane">✈</div>
+      </div>
+    </section>
+
+    <section class="search-card">
+      <div class="trip-types">
+        <button class="trip active" data-trip="round">Round trip</button>
+        <button class="trip" data-trip="one">One way</button>
+        <button class="trip" data-trip="multi">Multi-city</button>
+        <span class="spacer"></span>
+        <button class="cabin-select">Economy <span>⌄</span></button>
+        <button class="traveller-select">1 Traveller <span>⌄</span></button>
+      </div>
+      <form id="searchForm" class="search-grid">
+        <label class="airport-field">
+          <span>From</span>
+          <input id="fromInput" value="DEL" maxlength="3" required>
+          <small>New Delhi, India</small>
+        </label>
+        <button type="button" class="swap" id="swapBtn" title="Swap airports">⇄</button>
+        <label class="airport-field">
+          <span>To</span>
+          <input id="toInput" value="DXB" maxlength="3" required>
+          <small>Dubai, UAE</small>
+        </label>
+        <label class="date-field">
+          <span>Depart</span>
+          <input id="departDate" type="date" required>
+        </label>
+        <label class="date-field return-date">
+          <span>Return</span>
+          <input id="returnDate" type="date">
+        </label>
+        <button type="submit" class="search-btn">Search flights <span>→</span></button>
+      </form>
+    </section>
+
+    <section class="promo">
+      <div>
+        <p class="eyebrow dark">Aero Privilege</p>
+        <h2>More journeys. More rewards.</h2>
+      </div>
+      <button>Explore membership <span>→</span></button>
+    </section>
+
+    <section id="resultsSection" class="results-section hidden">
+      <div class="section-heading">
+        <div><p class="eyebrow dark">Available flights</p><h2 id="routeTitle">New Delhi to Dubai</h2></div>
+        <button class="filter-btn">Best value <span>⌄</span></button>
+      </div>
+      <div id="flightResults" class="flight-list"></div>
+    </section>
+
+    <section class="destinations">
+      <div class="section-heading">
+        <div><p class="eyebrow dark">Curated escapes</p><h2>Popular destinations</h2></div>
+        <button class="text-btn">View all <span>→</span></button>
+      </div>
+      <div class="destination-grid">
+        <article class="destination-card dubai"><div><span>UAE</span><h3>Dubai</h3><p>From $284</p></div></article>
+        <article class="destination-card london"><div><span>UK</span><h3>London</h3><p>From $612</p></div></article>
+        <article class="destination-card tokyo"><div><span>JAPAN</span><h3>Tokyo</h3><p>From $438</p></div></article>
+      </div>
+    </section>
+  </main>
+
+  <div id="bookingModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <button class="modal-close" aria-label="Close">×</button>
+      <div class="stepper"><span class="active">1 Passenger</span><span>2 Seats</span><span>3 Payment</span></div>
+      <div id="bookingContent"></div>
+    </div>
+  </div>
+
+  <div id="manageModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel manage-panel">
+      <button class="modal-close" aria-label="Close">×</button>
+      <p class="eyebrow dark">Manage booking</p>
+      <h2>Find your journey</h2>
+      <form id="pnrForm" class="pnr-form">
+        <input id="pnrInput" placeholder="Enter 6-character PNR" maxlength="6" required>
+        <input type="email" id="manageEmail" placeholder="Email address" required>
+        <button type="submit" class="search-btn">Find booking</button>
+      </form>
+      <div id="pnrResult"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
