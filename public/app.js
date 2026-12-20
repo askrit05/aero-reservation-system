@@ -1,4 +1,13 @@
 const $ = (s) => document.querySelector(s);
+const demoFlights = [
+  {id:"AR101",airline:"Aero Royal",number:"AR 101",from:"DEL",to:"DXB",fromCity:"New Delhi",toCity:"Dubai",depart:"08:30",arrive:"11:15",duration:"3h 45m",fare:284},
+  {id:"AR204",airline:"Aero Royal",number:"AR 204",from:"DEL",to:"DXB",fromCity:"New Delhi",toCity:"Dubai",depart:"12:10",arrive:"15:45",duration:"4h 05m",fare:342},
+  {id:"SK412",airline:"Skyline",number:"SK 412",from:"DEL",to:"DXB",fromCity:"New Delhi",toCity:"Dubai",depart:"17:40",arrive:"21:55",duration:"4h 45m",fare:219},
+  {id:"AR305",airline:"Aero Royal",number:"AR 305",from:"BOM",to:"LHR",fromCity:"Mumbai",toCity:"London",depart:"02:15",arrive:"09:10",duration:"9h 25m",fare:612},
+  {id:"JE720",airline:"Jet East",number:"JE 720",from:"SIN",to:"NRT",fromCity:"Singapore",toCity:"Tokyo",depart:"09:05",arrive:"16:30",duration:"6h 25m",fare:438}
+];
+const localBookings = () => JSON.parse(localStorage.getItem("aeroBookings")||"[]");
+const saveLocalBookings = (bookings) => localStorage.setItem("aeroBookings",JSON.stringify(bookings));
 const today = new Date();
 $("#departDate").value = today.toISOString().slice(0,10);
 $("#returnDate").value = new Date(today.getTime()+7*86400000).toISOString().slice(0,10);
@@ -18,9 +27,14 @@ $("#searchForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const from=$("#fromInput").value.trim().toUpperCase();
   const to=$("#toInput").value.trim().toUpperCase();
-  const res=await fetch(`/api/flights?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${$("#departDate").value}`);
-  const data=await res.json();
-  renderFlights(data.flights, from, to);
+  try {
+    const res=await fetch(`/api/flights?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${$("#departDate").value}`);
+    if(!res.ok) throw new Error("No API");
+    const data=await res.json();
+    renderFlights(data.flights, from, to);
+  } catch {
+    renderFlights(demoFlights.filter(f=>f.from===from&&f.to===to), from, to);
+  }
 });
 
 function renderFlights(flights, from, to){
@@ -71,10 +85,18 @@ function renderPayment(){
 async function bookFlight(){
   if(!$("#cardName").value||!$("#cardNumber").value||!$("#expiry").value||!$("#cvc").value){alert("Complete the demo payment details.");return}
   const body={flightId:selectedFlight.id,passengers:[{title:"Mr",firstName:$("#firstName").value,lastName:$("#lastName").value}],seats:selectedSeats,cabin:"Economy",contact:{email:$("#email").value,phone:$("#phone").value},payment:{method:"Card",lastFour:$("#cardNumber").value.slice(-4)}};
-  const res=await fetch("/api/bookings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-  const data=await res.json();
-  if(!res.ok){alert(data.error);return}
-  const b=data.booking;
+  let b;
+  try {
+    const res=await fetch("/api/bookings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const data=await res.json();
+    if(!res.ok){alert(data.error);return}
+    b=data.booking;
+  } catch {
+    const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const pnr=Array.from({length:6},()=>chars[Math.floor(Math.random()*chars.length)]).join("");
+    b={pnr,status:"Confirmed",flight:selectedFlight,passengers:body.passengers,seats:selectedSeats,cabin:"Economy",contact:body.contact,total:Math.round(selectedFlight.fare*1.14),refund:0};
+    const bookings=localBookings(); bookings.push(b); saveLocalBookings(bookings);
+  }
   $("#bookingContent").innerHTML=`<div style="text-align:center;padding:30px 10px"><div style="font-size:44px;color:#2e7862">✓</div><p class="eyebrow dark">Booking confirmed</p><h1 style="font-size:34px">${b.pnr}</h1><p>${b.flight.fromCity} to ${b.flight.toCity} · ${b.flight.depart}</p><div class="summary" style="max-width:420px;margin:24px auto;text-align:left"><div class="summary-row"><span>Passenger</span><strong>${b.passengers[0].firstName} ${b.passengers[0].lastName}</strong></div><div class="summary-row"><span>Seat</span><strong>${b.seats[0]||"Unassigned"}</strong></div><div class="summary-row total"><span>Paid</span><strong>$${b.total}</strong></div></div><button class="continue-btn" id="doneBtn" style="width:220px">Done</button></div>`;
   $(".stepper").innerHTML=`<span>1 Passenger</span><span>2 Seats</span><span class="active">3 Confirmed</span>`;
   $("#doneBtn").onclick=()=>$("#bookingModal").classList.add("hidden");
@@ -86,16 +108,28 @@ $("[data-open-manage]").onclick=()=>$("#manageModal").classList.remove("hidden")
 $("#pnrForm").addEventListener("submit",async(e)=>{
   e.preventDefault();
   const pnr=$("#pnrInput").value.trim();
-  const res=await fetch(`/api/bookings/${encodeURIComponent(pnr)}`);
-  const data=await res.json();
-  if(!res.ok){$("#pnrResult").innerHTML=`<div class="booking-result">${data.error}</div>`;return}
-  const b=data.booking;
+  let b;
+  try {
+    const res=await fetch(`/api/bookings/${encodeURIComponent(pnr)}`);
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error);
+    b=data.booking;
+  } catch {
+    b=localBookings().find(item=>item.pnr===pnr.toUpperCase());
+  }
+  if(!b){$("#pnrResult").innerHTML=`<div class="booking-result">Booking not found</div>`;return}
   $("#pnrResult").innerHTML=`<div class="booking-result"><div style="display:flex;justify-content:space-between"><strong>${b.pnr}</strong><span>${b.status}</span></div><p>${b.flight.number} · ${b.flight.fromCity} → ${b.flight.toCity}</p><p>${b.flight.depart} · ${b.seats.join(", ")||"Unassigned"} · $${b.total}</p>${b.status==="Confirmed"?`<button class="cancel-btn" id="cancelBtn">Cancel booking</button>`:""}</div>`;
   const cancel=$("#cancelBtn");
   if(cancel)cancel.onclick=async()=>{
     if(!confirm("Cancel this booking?"))return;
-    const c=await fetch(`/api/bookings/${pnr}/cancel`,{method:"POST"});
-    const cd=await c.json();
-    if(c.ok){alert(`Booking cancelled. Refund: $${cd.booking.refund}`);$("#pnrForm").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}
+    try {
+      const c=await fetch(`/api/bookings/${pnr}/cancel`,{method:"POST"});
+      const cd=await c.json();
+      if(c.ok){alert(`Booking cancelled. Refund: $${cd.booking.refund}`);$("#pnrForm").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}
+    } catch {
+      const bookings=localBookings();
+      const item=bookings.find(x=>x.pnr===pnr.toUpperCase());
+      if(item){item.status="Cancelled";item.refund=Math.round(item.total*.8);saveLocalBookings(bookings);alert(`Booking cancelled. Refund: $${item.refund}`);$("#pnrForm").dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}
+    }
   };
 });
