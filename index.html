@@ -46,16 +46,17 @@
         <button class="traveller-select">1 Traveller <span>⌄</span></button>
       </div>
       <form id="searchForm" class="search-grid">
+        <div id="multiCityFields" class="multi-city-fields hidden"></div>
         <label class="airport-field">
           <span>From</span>
-          <input id="fromInput" value="DEL" maxlength="3" required>
-          <small>New Delhi, India</small>
+          <input id="fromInput" value="DEL" list="airportList" required>
+          <small id="fromAirportName">New Delhi, India</small>
         </label>
         <button type="button" class="swap" id="swapBtn" title="Swap airports">⇄</button>
         <label class="airport-field">
           <span>To</span>
-          <input id="toInput" value="DXB" maxlength="3" required>
-          <small>Dubai, UAE</small>
+          <input id="toInput" value="DXB" list="airportList" required>
+          <small id="toAirportName">Dubai, UAE</small>
         </label>
         <label class="date-field">
           <span>Depart</span>
@@ -67,6 +68,14 @@
         </label>
         <button type="submit" class="search-btn">Search flights <span>→</span></button>
       </form>
+      <datalist id="airportList">
+        <option value="New Delhi">New Delhi (DEL)</option>
+        <option value="Dubai">Dubai (DXB)</option>
+        <option value="Singapore">Singapore (SIN)</option>
+        <option value="Tokyo">Tokyo (NRT)</option>
+        <option value="Mumbai">Mumbai (BOM)</option>
+        <option value="London">London (LHR)</option>
+      </datalist>
     </section>
 
     <section class="promo">
